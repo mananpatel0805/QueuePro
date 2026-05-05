@@ -1,0 +1,136 @@
+<%- include('partials/head') %>
+
+<div class="landing-wrapper">
+  <!-- Nav -->
+  <nav class="landing-nav">
+    <a href="/" class="logo-mark" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+      <div class="logo-icon">🎯</div>
+      <span style="font-family:var(--font-heading);font-size:20px;font-weight:800;color:var(--dark);">Queue<span style="color:var(--primary);">Pro</span></span>
+    </a>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="/login" class="btn btn-secondary btn-sm">Login</a>
+      <a href="/register" class="btn btn-primary btn-sm">Get Started Free</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="landing-hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">🚀 Modern Queue Management</div>
+      <h1 class="hero-title">
+        Manage <span>Queues & Appointments</span> Like a Pro
+      </h1>
+      <p class="hero-subtitle">
+        Stop the chaos. QueuePro helps clinics, salons, coaching centers, and repair shops manage walk-in queues and appointments in one clean, simple system.
+      </p>
+      <div class="hero-actions">
+        <a href="/register" class="btn btn-primary btn-lg">Start Free Today →</a>
+        <a href="/login" class="btn btn-lg" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);">Login to Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:flex;gap:32px;margin-top:60px;position:relative;z-index:1;flex-wrap:wrap;">
+      <div style="text-align:left;">
+        <div style="font-size:32px;font-weight:800;font-family:var(--font-heading);color:white;">5+</div>
+        <div style="font-size:13px;color:var(--gray-400);margin-top:2px;">Business Types</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:32px;font-weight:800;font-family:var(--font-heading);color:white;">Real-time</div>
+        <div style="font-size:13px;color:var(--gray-400);margin-top:2px;">Queue Updates</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:32px;font-weight:800;font-family:var(--font-heading);color:white;">Zero</div>
+        <div style="font-size:13px;color:var(--gray-400);margin-top:2px;">Double Bookings</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section">
+    <div class="section-label">Why QueuePro?</div>
+    <h2 class="section-title">Everything you need, nothing you don't</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔢</div>
+        <div class="feature-title">Live Queue System</div>
+        <p class="feature-desc">Walk-in customers get a token number and can track their position in real-time. No more crowded waiting rooms.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <div class="feature-title">Appointment Booking</div>
+        <p class="feature-desc">Customers can browse services, pick a date and time slot, and book appointments without any confusion.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏢</div>
+        <div class="feature-title">Business Dashboard</div>
+        <p class="feature-desc">Owners get a clean dashboard to manage services, view today's appointments, and control the live queue.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Daily Summary</div>
+        <p class="feature-desc">See how many appointments were completed, cancelled, or pending for the day with clean summary stats.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⏸️</div>
+        <div class="feature-title">Pause & Resume Queue</div>
+        <p class="feature-desc">Need a break? Pause the queue instantly. Resume when ready. Customers are always informed of the status.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Secure & Role-based</div>
+        <p class="feature-desc">Business owners and customers have separate dashboards and access. JWT-secured and production-ready.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles -->
+  <section class="businesses-section">
+    <div class="section-label">Two Roles, One System</div>
+    <h2 class="section-title">Built for both sides</h2>
+    <div class="roles-grid">
+      <div class="role-card" style="border-top:4px solid var(--primary);">
+        <div class="role-icon">🏢</div>
+        <div class="role-title">Business Owner</div>
+        <ul class="role-list">
+          <li>Create & manage services with prices</li>
+          <li>Define working hours & time slots</li>
+          <li>View & manage appointments</li>
+          <li>Control live walk-in queue</li>
+          <li>Mark statuses: waiting / in-service / done</li>
+          <li>View daily summary statistics</li>
+        </ul>
+        <a href="/register" class="btn btn-primary" style="margin-top:20px;">Register as Owner</a>
+      </div>
+      <div class="role-card" style="border-top:4px solid var(--secondary);">
+        <div class="role-icon">👤</div>
+        <div class="role-title">Customer</div>
+        <ul class="role-list">
+          <li>Browse businesses & services</li>
+          <li>Book appointments with time slots</li>
+          <li>Join live walk-in queue</li>
+          <li>Track queue position in real-time</li>
+          <li>Cancel or view booking history</li>
+          <li>Check estimated wait time</li>
+        </ul>
+        <a href="/register" class="btn btn-outline" style="margin-top:20px;">Register as Customer</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to eliminate the chaos?</h2>
+    <p>Join businesses already using QueuePro to delight their customers.</p>
+    <a href="/register" class="btn btn-lg" style="background:white;color:var(--primary);font-weight:700;">Get Started — It's Free →</a>
+  </section>
+
+  <footer class="footer">
+    <p>© 2025 QueuePro. Built for small businesses by developers who care.</p>
+  </footer>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

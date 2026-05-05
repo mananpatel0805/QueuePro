@@ -1,0 +1,42 @@
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <a href="/customer/dashboard" class="logo-mark">
+      <div class="logo-icon">🎯</div>
+      <span class="logo-text">Queue<span>Pro</span></span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a href="/customer/dashboard" class="nav-item <%= locals.activePage === 'dashboard' ? 'active' : '' %>">
+      <span class="nav-icon">🏠</span> My Dashboard
+    </a>
+
+    <div class="nav-section-label">Services</div>
+    <a href="/customer/browse" class="nav-item <%= locals.activePage === 'browse' ? 'active' : '' %>">
+      <span class="nav-icon">🔍</span> Browse Businesses
+    </a>
+    <a href="/customer/appointments" class="nav-item <%= locals.activePage === 'appointments' ? 'active' : '' %>">
+      <span class="nav-icon">📅</span> My Appointments
+    </a>
+
+    <div class="nav-section-label">Account</div>
+    <a href="/customer/profile" class="nav-item <%= locals.activePage === 'profile' ? 'active' : '' %>">
+      <span class="nav-icon">👤</span> My Profile
+    </a>
+    <a href="/logout" class="nav-item">
+      <span class="nav-icon">🚪</span> Logout
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar"><%= user && user.name ? user.name.charAt(0).toUpperCase() : 'C' %></div>
+      <div class="user-info">
+        <div class="user-name"><%= user ? user.name : 'Customer' %></div>
+        <div class="user-role">Customer</div>
+      </div>
+    </div>
+  </div>
+</aside>

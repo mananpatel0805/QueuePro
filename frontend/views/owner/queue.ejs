@@ -1,0 +1,179 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'queue' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/owner-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div>
+          <div class="topbar-title">Live Queue</div>
+          <div class="topbar-subtitle">
+            Status:
+            <span class="badge <%= business.queueActive ? (business.queuePaused ? 'badge-paused' : 'badge-active') : 'badge-closed' %>">
+              <%= business.queueActive ? (business.queuePaused ? '⏸ Paused' : '🟢 Active') : '🔴 Closed' %>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right" style="gap:8px;">
+        <% if (!business.queueActive) { %>
+          <form action="/owner/queue/toggle" method="POST">
+            <input type="hidden" name="action" value="open">
+            <button class="btn btn-success btn-sm">▶ Open Queue</button>
+          </form>
+        <% } else if (business.queuePaused) { %>
+          <form action="/owner/queue/toggle" method="POST">
+            <input type="hidden" name="action" value="resume">
+            <button class="btn btn-primary btn-sm">▶ Resume</button>
+          </form>
+        <% } else { %>
+          <form action="/owner/queue/toggle" method="POST" style="display:inline;">
+            <input type="hidden" name="action" value="pause">
+            <button class="btn btn-warning btn-sm">⏸ Pause</button>
+          </form>
+          <form action="/owner/queue/toggle" method="POST" style="display:inline;">
+            <input type="hidden" name="action" value="close">
+            <button class="btn btn-danger btn-sm">■ Close</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <!-- Stats Row -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Waiting</div>
+            <div class="stat-value" style="color:var(--warning);"><%= queue.filter(q=>q.status==='waiting').length %></div>
+          </div>
+          <div class="stat-icon orange">⏳</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">In Service</div>
+            <div class="stat-value" style="color:var(--success);"><%= queue.filter(q=>q.status==='in-service').length %></div>
+          </div>
+          <div class="stat-icon green">⚡</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Completed Today</div>
+            <div class="stat-value"><%= queue.filter(q=>q.status==='completed').length %></div>
+          </div>
+          <div class="stat-icon blue">✅</div>
+        </div>
+      </div>
+
+      <!-- In Service -->
+      <% const inServiceEntries = queue.filter(q => q.status === 'in-service'); %>
+      <% if (inServiceEntries.length > 0) { %>
+        <div class="card" style="margin-bottom:20px;border:2px solid var(--success);">
+          <div class="card-header" style="background:#F0FDF4;">
+            <span class="card-title" style="color:var(--success);">⚡ Currently In Service</span>
+          </div>
+          <div class="card-body" style="padding:16px;">
+            <% inServiceEntries.forEach(entry => { %>
+              <div class="queue-card in-service">
+                <div class="queue-token">#<%= entry.tokenNumber %></div>
+                <div class="queue-info">
+                  <div class="queue-name"><%= entry.customer.name %></div>
+                  <div class="queue-meta"><%= entry.service.name %> · <%= entry.service.duration %> min · <%= entry.customer.phone || 'No phone' %></div>
+                </div>
+                <div class="queue-actions">
+                  <form action="/owner/queue/<%= entry._id %>/status" method="POST">
+                    <input type="hidden" name="status" value="completed">
+                    <button class="btn btn-success btn-sm" data-confirm="Mark as completed?">✓ Done</button>
+                  </form>
+                  <form action="/owner/queue/<%= entry._id %>/status" method="POST">
+                    <input type="hidden" name="status" value="cancelled">
+                    <button class="btn btn-danger btn-sm" data-confirm="Cancel this entry?">✗ Cancel</button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Waiting Queue -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">⏳ Waiting Queue (<%= queue.filter(q=>q.status==='waiting').length %>)</span>
+          <div style="font-size:13px;color:var(--gray-500);">Avg service time: <%= business.avgServiceTime %> min</div>
+        </div>
+        <% const waitingEntries = queue.filter(q => q.status === 'waiting'); %>
+        <% if (waitingEntries.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">🎉</div>
+            <div class="empty-title">Queue is empty</div>
+            <div class="empty-text">No customers waiting right now.</div>
+          </div>
+        <% } else { %>
+          <div class="card-body" style="padding:16px;">
+            <% waitingEntries.forEach((entry, i) => { %>
+              <div class="queue-card">
+                <div class="queue-token" style="background:var(--gray-100);border-radius:var(--radius-sm);padding:8px;font-size:18px;">#<%= entry.tokenNumber %></div>
+                <div class="queue-info">
+                  <div class="queue-name">
+                    <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:var(--primary);color:white;border-radius:50%;font-size:11px;font-weight:700;margin-right:6px;"><%= i+1 %></span>
+                    <%= entry.customer.name %>
+                  </div>
+                  <div class="queue-meta"><%= entry.service.name %> · <%= entry.service.duration %> min · Est. wait: <%= i * business.avgServiceTime %> min</div>
+                </div>
+                <div class="queue-actions">
+                  <form action="/owner/queue/<%= entry._id %>/status" method="POST">
+                    <input type="hidden" name="status" value="in-service">
+                    <button class="btn btn-primary btn-sm">▶ Call</button>
+                  </form>
+                  <form action="/owner/queue/<%= entry._id %>/status" method="POST">
+                    <input type="hidden" name="status" value="no-show">
+                    <button class="btn btn-secondary btn-sm" data-confirm="Mark as no-show?">No Show</button>
+                  </form>
+                  <form action="/owner/queue/<%= entry._id %>/status" method="POST">
+                    <input type="hidden" name="status" value="cancelled">
+                    <button class="btn btn-danger btn-sm icon" data-confirm="Remove from queue?">✗</button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Completed/Cancelled Today -->
+      <% const doneEntries = queue.filter(q => ['completed','cancelled','no-show'].includes(q.status)); %>
+      <% if (doneEntries.length > 0) { %>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header">
+            <span class="card-title">📋 Completed / Cancelled Today</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead><tr><th>Token</th><th>Customer</th><th>Service</th><th>Status</th><th>Joined</th></tr></thead>
+              <tbody>
+                <% doneEntries.forEach(entry => { %>
+                  <tr>
+                    <td><strong>#<%= entry.tokenNumber %></strong></td>
+                    <td><%= entry.customer.name %></td>
+                    <td><%= entry.service.name %></td>
+                    <td><span class="badge badge-<%= entry.status %>"><%= entry.status %></span></td>
+                    <td style="font-size:12px;color:var(--gray-500);"><%= new Date(entry.joinedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

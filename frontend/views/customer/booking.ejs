@@ -1,0 +1,153 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'browse' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/customer-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div>
+          <div class="topbar-title">Book Appointment</div>
+          <div class="topbar-subtitle"><%= business.businessName %></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <a href="/customer/browse" class="btn btn-secondary btn-sm">← Back</a>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+        <!-- Main Booking Form -->
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header"><span class="card-title">Step 1: Choose Service & Date</span></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Select Service <span class="required">*</span></label>
+                  <select id="serviceSelect" class="form-control">
+                    <option value="">-- Choose a service --</option>
+                    <% services.forEach(s => { %>
+                      <option value="<%= s._id %>" <%= selectedService === s._id.toString() ? 'selected' : '' %>
+                        data-duration="<%= s.duration %>" data-price="<%= s.price %>">
+                        <%= s.name %> (<%=s.duration%>min · ₹<%=s.price%>)
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Select Date <span class="required">*</span></label>
+                  <input type="date" id="bookingDate" class="form-control" value="<%= selectedDate %>">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <% if (selectedService && selectedDate) { %>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Step 2: Choose Time Slot</span></div>
+              <div class="card-body">
+                <% if (slots.length === 0) { %>
+                  <div class="empty-state" style="padding:32px 20px;">
+                    <div class="empty-icon">📵</div>
+                    <div class="empty-title">No slots available</div>
+                    <div class="empty-text">Business is closed on this day or no slots are available. Try a different date.</div>
+                  </div>
+                <% } else { %>
+                  <div style="margin-bottom:12px;font-size:13px;color:var(--gray-500);">
+                    <span style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;"><span style="width:14px;height:14px;border-radius:4px;border:2px solid var(--primary);display:inline-block;"></span> Available</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:4px;background:var(--gray-200);display:inline-block;"></span> Booked</span>
+                  </div>
+
+                  <form action="/customer/book" method="POST" id="bookingForm">
+                    <input type="hidden" name="businessId" value="<%= business._id %>">
+                    <input type="hidden" name="serviceId" value="<%= selectedService %>">
+                    <input type="hidden" name="date" value="<%= selectedDate %>">
+                    <input type="hidden" name="timeSlot" id="selectedSlot" value="">
+
+                    <div class="slots-grid" style="margin-bottom:20px;">
+                      <% slots.forEach(slot => { %>
+                        <button type="button" class="slot-btn <%= slot.available ? '' : 'booked' %>"
+                          data-time="<%= slot.time %>"
+                          <%= slot.available ? '' : 'disabled' %>>
+                          <%= slot.time %>
+                        </button>
+                      <% }) %>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label">Notes (optional)</label>
+                      <textarea name="notes" class="form-control" rows="2" placeholder="Any special requests or notes..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" id="confirmBtn" style="width:100%;" onclick="return validateSlot()">
+                      Confirm Booking →
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% } else { %>
+            <div class="card">
+              <div class="empty-state">
+                <div class="empty-icon">🗓️</div>
+                <div class="empty-title">Select service & date above</div>
+                <div class="empty-text">Choose a service and date to see available time slots.</div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Business Info Sidebar -->
+        <div class="card" style="position:sticky;top:80px;">
+          <div style="height:5px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+          <div class="card-body">
+            <div style="font-size:18px;font-weight:800;font-family:var(--font-heading);margin-bottom:4px;"><%= business.businessName %></div>
+            <span class="badge badge-confirmed"><%= business.category %></span>
+
+            <% if (business.description) { %>
+              <p style="font-size:13px;color:var(--gray-500);margin-top:10px;line-height:1.6;"><%= business.description %></p>
+            <% } %>
+
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+              <% if (business.phone) { %><div style="font-size:13px;color:var(--gray-600);">📞 <%= business.phone %></div><% } %>
+              <% if (business.email) { %><div style="font-size:13px;color:var(--gray-600);">📧 <%= business.email %></div><% } %>
+              <% if (business.address) { %><div style="font-size:13px;color:var(--gray-600);">📍 <%= business.address %></div><% } %>
+            </div>
+
+            <% if (business.workingHours && business.workingHours.length) { %>
+              <div style="margin-top:16px;border-top:1px solid var(--gray-200);padding-top:14px;">
+                <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--dark);">⏰ Working Hours</div>
+                <% business.workingHours.forEach(h => { %>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--gray-600);">
+                    <span style="font-weight:500;"><%= h.day.slice(0,3) %></span>
+                    <span><%= h.isOpen ? h.openTime + ' – ' + h.closeTime : 'Closed' %></span>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+
+            <a href="/customer/queue/<%= business._id %>" class="btn btn-outline btn-sm" style="width:100%;margin-top:16px;justify-content:center;" <%= (!business.queueActive || business.queuePaused) ? 'style="pointer-events:none;opacity:0.5;"' : '' %>>
+              🔢 Join Walk-in Queue
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+function validateSlot() {
+  const slot = document.getElementById('selectedSlot').value;
+  if (!slot) { alert('Please select a time slot'); return false; }
+  return true;
+}
+</script>
+</body>
+</html>

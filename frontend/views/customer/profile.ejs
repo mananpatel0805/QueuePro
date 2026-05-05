@@ -1,0 +1,94 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'profile' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/customer-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div><div class="topbar-title">My Profile</div><div class="topbar-subtitle">Manage your account details</div></div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <div style="max-width:560px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👤 Personal Information</span>
+          </div>
+          <form action="/customer/profile" method="POST">
+            <div class="card-body">
+              <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px;background:var(--gray-50);border-radius:var(--radius-sm);">
+                <div style="width:60px;height:60px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;flex-shrink:0;">
+                  <%= profileUser.name.charAt(0).toUpperCase() %>
+                </div>
+                <div>
+                  <div style="font-weight:700;font-size:18px;"><%= profileUser.name %></div>
+                  <div style="font-size:13px;color:var(--gray-500);"><%= profileUser.email %></div>
+                  <span class="badge badge-confirmed" style="margin-top:4px;font-size:11px;">Customer Account</span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" name="name" class="form-control" value="<%= profileUser.name %>" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" name="phone" class="form-control" value="<%= profileUser.phone || '' %>" placeholder="+91 9999999999">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" value="<%= profileUser.email %>" disabled>
+                <span class="form-hint">Email cannot be changed</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Account Created</label>
+                <input type="text" class="form-control" value="<%= new Date(profileUser.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %>" disabled>
+              </div>
+            </div>
+            <div style="padding:16px 24px;border-top:1px solid var(--gray-200);display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+              <a href="/customer/dashboard" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header"><span class="card-title">🔐 Account Security</span></div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--gray-50);border-radius:var(--radius-sm);">
+              <div>
+                <div style="font-weight:600;font-size:14px;">Password</div>
+                <div style="font-size:12px;color:var(--gray-500);">Last updated: unknown</div>
+              </div>
+              <span class="badge badge-active">Protected</span>
+            </div>
+            <div style="font-size:13px;color:var(--gray-500);margin-top:12px;">
+              Password change feature can be added in a future update.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;border-color:var(--danger);">
+          <div class="card-header"><span class="card-title" style="color:var(--danger);">⚠️ Danger Zone</span></div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px;">Want to log out of your account?</p>
+            <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<% if (locals.success && success.length > 0) { %>
+  <% success.forEach(msg => { %>
+    <div class="alert alert-success">
+      <span>✅</span> <%= msg %>
+      <button class="alert-close">×</button>
+    </div>
+  <% }); %>
+<% } %>
+<% if (locals.error && error.length > 0) { %>
+  <% error.forEach(msg => { %>
+    <div class="alert alert-error">
+      <span>❌</span> <%= msg %>
+      <button class="alert-close">×</button>
+    </div>
+  <% }); %>
+<% } %>

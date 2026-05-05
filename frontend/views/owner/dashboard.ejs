@@ -1,0 +1,194 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'dashboard' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/owner-sidebar') %>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div>
+          <div class="topbar-title">Dashboard</div>
+          <div class="topbar-subtitle">Welcome back, <%= user.name %></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:13px;color:var(--gray-500);">📅 <%= new Date().toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) %></span>
+        <a href="/owner/queue" class="btn btn-primary btn-sm">🔢 Live Queue</a>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Today's Appointments</div>
+            <div class="stat-value"><%= todayAppointments.length %></div>
+            <div class="stat-change">All statuses</div>
+          </div>
+          <div class="stat-icon blue">📅</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">In Queue Now</div>
+            <div class="stat-value"><%= waitingCount %></div>
+            <div class="stat-change"><%= inServiceCount %> in service</div>
+          </div>
+          <div class="stat-icon green">🔢</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Completed Today</div>
+            <div class="stat-value"><%= statusCounts.completed %></div>
+            <div class="stat-change"><%= statusCounts.cancelled %> cancelled</div>
+          </div>
+          <div class="stat-icon purple">✅</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-label">Active Services</div>
+            <div class="stat-value"><%= totalServices %></div>
+            <div class="stat-change"><%= business.category %></div>
+          </div>
+          <div class="stat-icon orange">🛠️</div>
+        </div>
+      </div>
+
+      <!-- Queue Status Banner -->
+      <div class="card" style="margin-bottom:24px;border-left:4px solid <%= business.queueActive ? (business.queuePaused ? '#F59E0B' : '#10B981') : '#EF4444' %>;">
+        <div class="card-body" style="padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:28px;"><%= business.queueActive ? (business.queuePaused ? '⏸️' : '🟢') : '🔴' %></span>
+            <div>
+              <div style="font-weight:700;font-size:16px;">Queue Status:
+                <span class="badge <%= business.queueActive ? (business.queuePaused ? 'badge-paused' : 'badge-active') : 'badge-closed' %>">
+                  <%= business.queueActive ? (business.queuePaused ? 'Paused' : 'Active') : 'Closed' %>
+                </span>
+              </div>
+              <div style="font-size:13px;color:var(--gray-500);">Business: <%= business.businessName %> · <%= business.category %></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <% if (!business.queueActive) { %>
+              <form action="/owner/queue/toggle" method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="open">
+                <button class="btn btn-success btn-sm">▶ Open Queue</button>
+              </form>
+            <% } else if (business.queuePaused) { %>
+              <form action="/owner/queue/toggle" method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="resume">
+                <button class="btn btn-primary btn-sm">▶ Resume Queue</button>
+              </form>
+            <% } else { %>
+              <form action="/owner/queue/toggle" method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="pause">
+                <button class="btn btn-warning btn-sm">⏸ Pause</button>
+              </form>
+              <form action="/owner/queue/toggle" method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="close">
+                <button class="btn btn-danger btn-sm">■ Close</button>
+              </form>
+            <% } %>
+            <a href="/owner/queue" class="btn btn-secondary btn-sm">Manage Queue →</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- Today's Appointments -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📅 Today's Appointments</span>
+            <a href="/owner/appointments" class="btn btn-secondary btn-sm">View All</a>
+          </div>
+          <% if (todayAppointments.length === 0) { %>
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <div class="empty-title">No appointments today</div>
+              <div class="empty-text">Customers can book appointments through the customer portal.</div>
+            </div>
+          <% } else { %>
+            <div class="table-wrapper">
+              <table class="table">
+                <thead>
+                  <tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <% todayAppointments.slice(0,5).forEach(appt => { %>
+                    <tr>
+                      <td><strong><%= appt.timeSlot %></strong></td>
+                      <td>
+                        <div style="font-weight:600;"><%= appt.customer.name %></div>
+                        <div style="font-size:12px;color:var(--gray-500);"><%= appt.customer.phone || '' %></div>
+                      </td>
+                      <td><%= appt.service.name %></td>
+                      <td><span class="badge badge-<%= appt.status %>"><%= appt.status %></span></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Live Queue -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔢 Live Queue (<%= liveQueue.length %>)</span>
+            <a href="/owner/queue" class="btn btn-secondary btn-sm">Manage →</a>
+          </div>
+          <div class="card-body" style="padding:16px;">
+            <% if (liveQueue.length === 0) { %>
+              <div class="empty-state" style="padding:32px 20px;">
+                <div class="empty-icon">🔢</div>
+                <div class="empty-title">Queue is empty</div>
+                <div class="empty-text">Open the queue for walk-in customers.</div>
+              </div>
+            <% } else { %>
+              <% liveQueue.slice(0,5).forEach(entry => { %>
+                <div class="queue-card <%= entry.status === 'in-service' ? 'in-service' : '' %>">
+                  <div class="queue-token">#<%= entry.tokenNumber %></div>
+                  <div class="queue-info">
+                    <div class="queue-name"><%= entry.customer.name %></div>
+                    <div class="queue-meta"><%= entry.service.name %> · <span class="badge badge-<%= entry.status %>" style="font-size:11px;"><%= entry.status %></span></div>
+                  </div>
+                </div>
+              <% }) %>
+              <% if (liveQueue.length > 5) { %>
+                <div style="text-align:center;margin-top:8px;"><a href="/owner/queue" style="font-size:13px;color:var(--primary);">+<%= liveQueue.length - 5 %> more →</a></div>
+              <% } %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;">
+        <a href="/owner/services" style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;text-align:center;text-decoration:none;transition:var(--transition);" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+          <div style="font-size:26px;margin-bottom:6px;">🛠️</div>
+          <div style="font-size:13px;font-weight:600;color:var(--dark);">Manage Services</div>
+        </a>
+        <a href="/owner/slots" style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;text-align:center;text-decoration:none;transition:var(--transition);" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+          <div style="font-size:26px;margin-bottom:6px;">🗓️</div>
+          <div style="font-size:13px;font-weight:600;color:var(--dark);">Slot Manager</div>
+        </a>
+        <a href="/owner/appointments" style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;text-align:center;text-decoration:none;transition:var(--transition);" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+          <div style="font-size:26px;margin-bottom:6px;">📅</div>
+          <div style="font-size:13px;font-weight:600;color:var(--dark);">Appointments</div>
+        </a>
+        <a href="/owner/profile" style="background:white;border:1px solid var(--gray-200);border-radius:var(--radius);padding:18px;text-align:center;text-decoration:none;transition:var(--transition);" onmouseover="this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.boxShadow='none'">
+          <div style="font-size:26px;margin-bottom:6px;">🏢</div>
+          <div style="font-size:13px;font-weight:600;color:var(--dark);">Business Profile</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

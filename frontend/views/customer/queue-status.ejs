@@ -1,0 +1,176 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'browse' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/customer-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div><div class="topbar-title">Queue Status</div><div class="topbar-subtitle">Real-time position tracking</div></div>
+      </div>
+      <div class="topbar-right">
+        <a href="/customer/dashboard" class="btn btn-secondary btn-sm">← Dashboard</a>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <div style="max-width:580px;margin:0 auto;" id="queueStatusRefresh" data-entry-id="<%= entry._id %>">
+
+        <!-- Token Card -->
+        <div class="token-card" style="margin-bottom:20px;">
+          <div style="font-size:13px;font-weight:600;opacity:0.75;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Your Token</div>
+          <div class="token-number">#<%= entry.tokenNumber %></div>
+          <div class="token-label"><%= entry.business.businessName %></div>
+          <div style="margin-top:16px;">
+            <span class="badge" id="queueStatusBadge" style="background:rgba(255,255,255,0.2);color:white;font-size:14px;padding:6px 16px;">
+              <span class="status-dot dot-<%= entry.status %>" style="background:white;"></span>
+              <% if(entry.status==='in-service'){%>🟢 In Service<%}else if(entry.status==='waiting'){%>🟡 Waiting<%}else{%><%= entry.status %><%}%>
+            </span>
+          </div>
+        </div>
+
+        <!-- Done State -->
+        <% if (['completed','cancelled','no-show'].includes(entry.status)) { %>
+          <div class="card" style="text-align:center;padding:32px;">
+            <div style="font-size:52px;margin-bottom:12px;">
+              <% if(entry.status==='completed'){%>🎉<%}else{%>❌<%}%>
+            </div>
+            <div style="font-size:20px;font-weight:800;font-family:var(--font-heading);margin-bottom:8px;">
+              <% if(entry.status==='completed'){%>Service Completed!<%}else{%>Queue Entry Ended<%}%>
+            </div>
+            <div style="font-size:14px;color:var(--gray-500);margin-bottom:20px;">
+              <% if(entry.status==='completed'){%>Thank you for visiting <%= entry.business.businessName %><%}else if(entry.status==='cancelled'){%>Your queue entry was cancelled.<%}else{%>Marked as no-show. Please re-join if needed.<%}%>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:center;">
+              <a href="/customer/browse" class="btn btn-primary">Browse Again</a>
+              <a href="/customer/dashboard" class="btn btn-secondary">Dashboard</a>
+            </div>
+          </div>
+
+        <% } else { %>
+
+          <!-- Progress Steps -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-body">
+              <div class="queue-steps">
+                <div class="queue-step done">
+                  <div class="step-circle">✓</div>
+                  <div class="step-label">Joined</div>
+                </div>
+                <div class="queue-step <%= entry.status === 'waiting' ? 'active' : 'done' %>">
+                  <div class="step-circle"><%= entry.status === 'waiting' ? '⏳' : '✓' %></div>
+                  <div class="step-label">Waiting</div>
+                </div>
+                <div class="queue-step <%= entry.status === 'in-service' ? 'active' : '' %>">
+                  <div class="step-circle"><%= entry.status === 'in-service' ? '⚡' : '3' %></div>
+                  <div class="step-label">In Service</div>
+                </div>
+                <div class="queue-step">
+                  <div class="step-circle">✓</div>
+                  <div class="step-label">Done</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <% if (entry.status === 'waiting') { %>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+              <div class="stat-card">
+                <div class="stat-info">
+                  <div class="stat-label">People Ahead</div>
+                  <div class="stat-value" id="queuePosition" style="color:var(--primary);"><%= ahead %></div>
+                  <div class="stat-change">In the queue</div>
+                </div>
+                <div class="stat-icon blue">👥</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-info">
+                  <div class="stat-label">Est. Wait Time</div>
+                  <div class="stat-value" id="waitTime" style="color:var(--warning);"><%= ahead * (entry.business.avgServiceTime || 15) %><span style="font-size:14px;font-weight:500;"> min</span></div>
+                  <div class="stat-change">Approximate</div>
+                </div>
+                <div class="stat-icon orange">⏱️</div>
+              </div>
+            </div>
+
+            <% if (entry.business.queuePaused) { %>
+              <div class="alert alert-warning" style="margin-bottom:20px;">
+                <span>⏸️</span> Queue is currently paused by the business. Please wait.
+              </div>
+            <% } %>
+
+            <% if (inService) { %>
+              <div class="card" style="margin-bottom:20px;border:1px solid var(--success);background:#F0FDF4;">
+                <div class="card-body" style="padding:14px;">
+                  <div style="font-size:13px;color:var(--success);font-weight:600;">⚡ Currently being served</div>
+                  <div style="font-size:13px;color:var(--gray-600);margin-top:2px;">Token #<%= inService.tokenNumber %> is in service right now</div>
+                </div>
+              </div>
+            <% } %>
+
+          <% } else if (entry.status === 'in-service') { %>
+            <div class="card" style="margin-bottom:20px;border:2px solid var(--success);background:#F0FDF4;text-align:center;">
+              <div class="card-body" style="padding:28px;">
+                <div style="font-size:52px;margin-bottom:12px;">⚡</div>
+                <div style="font-size:22px;font-weight:800;font-family:var(--font-heading);color:var(--success);">You're up! It's your turn.</div>
+                <div style="font-size:14px;color:var(--gray-600);margin-top:8px;">Please proceed to the service counter.</div>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Details Card -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><span class="card-title">📋 Booking Details</span></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div style="background:var(--gray-50);border-radius:var(--radius-sm);padding:12px;">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-bottom:4px;">Service</div>
+                  <div style="font-weight:600;"><%= entry.service.name %></div>
+                  <div style="font-size:12px;color:var(--gray-500);"><%= entry.service.duration %> min</div>
+                </div>
+                <div style="background:var(--gray-50);border-radius:var(--radius-sm);padding:12px;">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-bottom:4px;">Price</div>
+                  <div style="font-weight:600;font-size:18px;color:var(--primary);">₹<%= entry.service.price %></div>
+                </div>
+                <div style="background:var(--gray-50);border-radius:var(--radius-sm);padding:12px;">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-bottom:4px;">Joined At</div>
+                  <div style="font-weight:600;"><%= new Date(entry.joinedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) %></div>
+                </div>
+                <div style="background:var(--gray-50);border-radius:var(--radius-sm);padding:12px;">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-bottom:4px;">Business</div>
+                  <div style="font-weight:600;font-size:13px;"><%= entry.business.businessName %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-refresh indicator -->
+          <div style="text-align:center;font-size:12px;color:var(--gray-400);margin-bottom:16px;">
+            🔄 Status auto-refreshes every 10 seconds
+          </div>
+
+          <!-- Leave Queue -->
+          <% if (entry.status === 'waiting') { %>
+            <form action="/customer/queue/<%= entry._id %>/leave" method="POST">
+              <button type="submit" class="btn btn-danger" style="width:100%;" data-confirm="Leave the queue? You'll lose your position.">Leave Queue</button>
+            </form>
+          <% } %>
+
+          <!-- Hidden done message -->
+          <div id="queueDoneMsg" style="display:none;text-align:center;margin-top:16px;">
+            <div class="alert alert-info">Your service status has been updated. <a href="/customer/dashboard">Go to Dashboard</a></div>
+          </div>
+
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

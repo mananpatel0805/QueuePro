@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--gray-50);">
+  <div style="text-align:center;padding:40px;">
+    <div style="font-size:80px;margin-bottom:16px;">⚠️</div>
+    <h1 style="font-size:36px;font-weight:800;font-family:var(--font-heading);color:var(--dark);">Something went wrong</h1>
+    <p style="font-size:16px;color:var(--gray-500);margin:12px 0 8px;"><%= locals.message || 'An unexpected error occurred.' %></p>
+    <p style="font-size:13px;color:var(--gray-400);margin-bottom:24px;">Please try again or contact support if the problem persists.</p>
+    <a href="/" class="btn btn-primary">← Go Home</a>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body></html>

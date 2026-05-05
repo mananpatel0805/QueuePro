@@ -1,0 +1,48 @@
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <a href="/owner/dashboard" class="logo-mark">
+      <div class="logo-icon">🎯</div>
+      <span class="logo-text">Queue<span>Pro</span></span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a href="/owner/dashboard" class="nav-item <%= locals.activePage === 'dashboard' ? 'active' : '' %>">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="nav-section-label">Manage</div>
+    <a href="/owner/services" class="nav-item <%= locals.activePage === 'services' ? 'active' : '' %>">
+      <span class="nav-icon">🛠️</span> Services
+    </a>
+    <a href="/owner/slots" class="nav-item <%= locals.activePage === 'slots' ? 'active' : '' %>">
+      <span class="nav-icon">🗓️</span> Slot Manager
+    </a>
+    <a href="/owner/appointments" class="nav-item <%= locals.activePage === 'appointments' ? 'active' : '' %>">
+      <span class="nav-icon">📅</span> Appointments
+    </a>
+    <a href="/owner/queue" class="nav-item <%= locals.activePage === 'queue' ? 'active' : '' %>">
+      <span class="nav-icon">🔢</span> Live Queue
+    </a>
+
+    <div class="nav-section-label">Settings</div>
+    <a href="/owner/profile" class="nav-item <%= locals.activePage === 'profile' ? 'active' : '' %>">
+      <span class="nav-icon">🏢</span> Business Profile
+    </a>
+    <a href="/logout" class="nav-item">
+      <span class="nav-icon">🚪</span> Logout
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar"><%= user && user.name ? user.name.charAt(0).toUpperCase() : 'O' %></div>
+      <div class="user-info">
+        <div class="user-name"><%= user ? user.name : 'Owner' %></div>
+        <div class="user-role">Business Owner</div>
+      </div>
+    </div>
+  </div>
+</aside>

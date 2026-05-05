@@ -1,0 +1,121 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'appointments' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/owner-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div><div class="topbar-title">Appointments</div><div class="topbar-subtitle">View and manage all bookings</div></div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <!-- Filters -->
+      <form method="GET" action="/owner/appointments">
+        <div class="filters-bar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" name="search" class="form-control" placeholder="Search customer or service..." value="<%= filters.search || '' %>">
+          </div>
+          <input type="date" name="date" class="filter-select" value="<%= filters.date || '' %>" data-no-min>
+          <select name="status" class="filter-select">
+            <option value="all">All Status</option>
+            <option value="pending" <%= filters.status==='pending'?'selected':'' %>>Pending</option>
+            <option value="confirmed" <%= filters.status==='confirmed'?'selected':'' %>>Confirmed</option>
+            <option value="in-service" <%= filters.status==='in-service'?'selected':'' %>>In Service</option>
+            <option value="completed" <%= filters.status==='completed'?'selected':'' %>>Completed</option>
+            <option value="cancelled" <%= filters.status==='cancelled'?'selected':'' %>>Cancelled</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+          <a href="/owner/appointments" class="btn btn-secondary btn-sm">Clear</a>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Appointments (<%= appointments.length %>)</span>
+        </div>
+        <% if (appointments.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <div class="empty-title">No appointments found</div>
+            <div class="empty-text">No appointments match your current filters.</div>
+          </div>
+        <% } else { %>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Customer</th>
+                  <th>Service</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% appointments.forEach(appt => { %>
+                  <tr>
+                    <td>
+                      <div style="font-weight:600;"><%= new Date(appt.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></div>
+                      <div style="font-size:12px;color:var(--gray-500);"><%= appt.timeSlot %> – <%= appt.endTime %></div>
+                    </td>
+                    <td>
+                      <div style="font-weight:600;"><%= appt.customer.name %></div>
+                      <div style="font-size:12px;color:var(--gray-500);"><%=appt.customer.phone||appt.customer.email%></div>
+                    </td>
+                    <td>
+                      <div><%= appt.service.name %></div>
+                      <div style="font-size:12px;color:var(--gray-500);"><%= appt.service.duration %> min</div>
+                    </td>
+                    <td style="font-weight:600;">₹<%= appt.service.price %></td>
+                    <td><span class="badge badge-<%= appt.status %>"><span class="status-dot dot-<%= appt.status %>"></span><%= appt.status %></span></td>
+                    <td>
+                      <% if (!['completed','cancelled'].includes(appt.status)) { %>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                          <% if (appt.status === 'pending') { %>
+                            <form action="/owner/appointments/<%= appt._id %>/status" method="POST" style="display:inline;">
+                              <input type="hidden" name="status" value="confirmed">
+                              <button class="btn btn-success btn-sm">✓ Confirm</button>
+                            </form>
+                          <% } %>
+                          <% if (['pending','confirmed'].includes(appt.status)) { %>
+                            <form action="/owner/appointments/<%= appt._id %>/status" method="POST" style="display:inline;">
+                              <input type="hidden" name="status" value="in-service">
+                              <button class="btn btn-primary btn-sm">▶ Start</button>
+                            </form>
+                          <% } %>
+                          <% if (appt.status === 'in-service') { %>
+                            <form action="/owner/appointments/<%= appt._id %>/status" method="POST" style="display:inline;">
+                              <input type="hidden" name="status" value="completed">
+                              <button class="btn btn-success btn-sm">✓ Done</button>
+                            </form>
+                          <% } %>
+                          <form action="/owner/appointments/<%= appt._id %>/status" method="POST" style="display:inline;">
+                            <input type="hidden" name="status" value="cancelled">
+                            <button class="btn btn-danger btn-sm" data-confirm="Cancel this appointment?">✗</button>
+                          </form>
+                        </div>
+                      <% } else { %>
+                        <span style="font-size:12px;color:var(--gray-400);">No actions</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

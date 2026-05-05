@@ -1,0 +1,182 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'services' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/owner-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div><div class="topbar-title">Services</div><div class="topbar-subtitle">Manage your offered services</div></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" data-modal="addServiceModal">+ Add Service</button>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <% if (services.length === 0) { %>
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-icon">🛠️</div>
+            <div class="empty-title">No services yet</div>
+            <div class="empty-text">Add your first service to let customers book appointments.</div>
+            <button class="btn btn-primary" style="margin-top:16px;" data-modal="addServiceModal">+ Add First Service</button>
+          </div>
+        </div>
+      <% } else { %>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">
+          <% services.forEach(service => { %>
+            <div class="card">
+              <div class="card-body">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+                  <div>
+                    <div style="font-weight:700;font-size:17px;font-family:var(--font-heading);"><%- service.name %></div>
+                    <% if (service.category) { %>
+                      <span class="badge badge-confirmed" style="margin-top:4px;font-size:11px;"><%- service.category %></span>
+                    <% } %>
+                  </div>
+                  <span class="badge <%= service.isActive ? 'badge-active' : 'badge-cancelled' %>">
+                    <%= service.isActive ? 'Active' : 'Inactive' %>
+                  </span>
+                </div>
+
+                <% if (service.description) { %>
+                  <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px;line-height:1.6;"><%- service.description %></p>
+                <% } %>
+
+                <div style="display:flex;gap:16px;margin-bottom:16px;">
+                  <div style="text-align:center;background:var(--gray-50);border-radius:var(--radius-sm);padding:10px 16px;flex:1;">
+                    <div style="font-size:20px;font-weight:800;font-family:var(--font-heading);color:var(--primary);">₹<%= service.price %></div>
+                    <div style="font-size:11px;color:var(--gray-500);font-weight:600;">PRICE</div>
+                  </div>
+                  <div style="text-align:center;background:var(--gray-50);border-radius:var(--radius-sm);padding:10px 16px;flex:1;">
+                    <div style="font-size:20px;font-weight:800;font-family:var(--font-heading);color:var(--secondary);"><%= service.duration %> min</div>
+                    <div style="font-size:11px;color:var(--gray-500);font-weight:600;">DURATION</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-secondary btn-sm" style="flex:1;"
+                    data-modal="editServiceModal"
+                    onclick="fillEditForm('<%= service._id %>', `<%- service.name.replace(/`/g,'\\`') %>`, `<%- (service.description||'').replace(/`/g,'\\`') %>`, '<%= service.duration %>', '<%= service.price %>', `<%- (service.category||'').replace(/`/g,'\\`') %>`, '<%= service.isActive %>')">
+                    ✏️ Edit
+                  </button>
+                  <form action="/owner/services/<%= service._id %>/delete" method="POST" style="flex:1;">
+                    <button type="submit" class="btn btn-danger btn-sm" style="width:100%;" data-confirm="Deactivate this service?">🗑️ Deactivate</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Add Service Modal -->
+<div class="modal-overlay" id="addServiceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New Service</span>
+      <button class="modal-close">×</button>
+    </div>
+    <form action="/owner/services" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Service Name <span class="required">*</span></label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Haircut, Consultation, Oil Change" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="2" placeholder="Brief description of the service"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Duration (minutes) <span class="required">*</span></label>
+            <input type="number" name="duration" class="form-control" min="5" step="5" placeholder="30" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹) <span class="required">*</span></label>
+            <input type="number" name="price" class="form-control" min="0" step="0.01" placeholder="500" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input type="text" name="category" class="form-control" placeholder="e.g. Hair, Skin, Dental">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Service</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Service Modal -->
+<div class="modal-overlay" id="editServiceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Edit Service</span>
+      <button class="modal-close">×</button>
+    </div>
+    <form id="editServiceForm" action="" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Service Name <span class="required">*</span></label>
+          <input type="text" name="name" id="editName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" id="editDesc" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Duration (minutes) <span class="required">*</span></label>
+            <input type="number" name="duration" id="editDuration" class="form-control" min="5" step="5" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹) <span class="required">*</span></label>
+            <input type="number" name="price" id="editPrice" class="form-control" min="0" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <input type="text" name="category" id="editCategory" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="isActive" id="editStatus" class="form-control">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+function fillEditForm(id, name, desc, duration, price, category, isActive) {
+  document.getElementById('editServiceForm').action = `/owner/services/${id}/update`;
+  document.getElementById('editName').value = name;
+  document.getElementById('editDesc').value = desc;
+  document.getElementById('editDuration').value = duration;
+  document.getElementById('editPrice').value = price;
+  document.getElementById('editCategory').value = category;
+  document.getElementById('editStatus').value = isActive;
+}
+</script>
+</body>
+</html>

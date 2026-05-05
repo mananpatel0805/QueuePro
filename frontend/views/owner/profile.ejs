@@ -1,0 +1,116 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'profile' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/owner-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div><div class="topbar-title">Business Profile</div><div class="topbar-subtitle">Manage your business settings</div></div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- Business Info -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏢 Business Information</span></div>
+          <form action="/owner/profile" method="POST">
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Business Name <span class="required">*</span></label>
+                <input type="text" name="businessName" class="form-control" value="<%= business ? business.businessName : '' %>" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <select name="category" class="form-control">
+                    <% ['Clinic','Salon','Coaching','Repair Shop','Spa','Gym','Other'].forEach(cat => { %>
+                      <option value="<%= cat %>" <%= business && business.category === cat ? 'selected' : '' %>><%= cat %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Avg. Service Time (min)</label>
+                  <input type="number" name="avgServiceTime" class="form-control" value="<%= business ? business.avgServiceTime : 15 %>" min="5">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="2" placeholder="Brief description of your business"><%= business ? business.description || '' : '' %></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Business Phone</label>
+                  <input type="tel" name="phone" class="form-control" value="<%= business ? business.phone || '' : '' %>">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Business Email</label>
+                  <input type="email" name="email" class="form-control" value="<%= business ? business.email || '' : '' %>">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control" value="<%= business ? business.address || '' : '' %>" placeholder="Full business address">
+              </div>
+              <hr style="border:none;border-top:1px solid var(--gray-200);margin:16px 0;">
+              <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--dark);">👤 Owner Details</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Your Name</label>
+                  <input type="text" name="ownerName" class="form-control" value="<%= ownerUser.name %>">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Your Phone</label>
+                  <input type="tel" name="ownerPhone" class="form-control" value="<%= ownerUser.phone || '' %>">
+                </div>
+              </div>
+            </div>
+            <div style="padding:16px 24px;border-top:1px solid var(--gray-200);">
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Working Hours -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">⏰ Working Hours</span></div>
+          <form action="/owner/profile/hours" method="POST">
+            <div class="card-body">
+              <% const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']; %>
+              <% days.forEach(day => { %>
+                <% const hours = business && business.workingHours ? business.workingHours.find(h => h.day === day) : null; %>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100);">
+                  <div style="width:90px;font-size:13px;font-weight:600;color:var(--gray-700);">
+                    <label class="toggle-wrap">
+                      <label class="toggle">
+                        <input type="checkbox" name="<%= day %>_open" <%= hours && hours.isOpen ? 'checked' : '' %>>
+                        <span class="toggle-slider"></span>
+                      </label>
+                    </label>
+                    <%= day.slice(0,3) %>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex:1;">
+                    <input type="time" name="<%= day %>_openTime" class="form-control" style="flex:1;" value="<%= hours ? hours.openTime : '09:00' %>">
+                    <span style="color:var(--gray-400);font-size:13px;">to</span>
+                    <input type="time" name="<%= day %>_closeTime" class="form-control" style="flex:1;" value="<%= hours ? hours.closeTime : '18:00' %>">
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+            <div style="padding:16px 24px;border-top:1px solid var(--gray-200);">
+              <button type="submit" class="btn btn-primary">Save Hours</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

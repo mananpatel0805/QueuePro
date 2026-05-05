@@ -1,0 +1,99 @@
+<%- include('../partials/head') %>
+<% locals.activePage = 'slots' %>
+
+<div class="app-wrapper">
+  <%- include('../partials/owner-sidebar') %>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div><div class="topbar-title">Slot Manager</div><div class="topbar-subtitle">View availability for any date</div></div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <%- include('../partials/flash') %>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body">
+          <form method="GET" action="/owner/slots" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+            <div class="form-group" style="margin:0;flex:1;min-width:200px;">
+              <label class="form-label">Select Date</label>
+              <input type="date" name="date" class="form-control" value="<%= selectedDate %>" data-no-min required>
+            </div>
+            <button type="submit" class="btn btn-primary">View Slots</button>
+          </form>
+        </div>
+      </div>
+
+      <% if (selectedDate) { %>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📅 Slots for <%= new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) %></span>
+            <div style="display:flex;gap:12px;font-size:13px;">
+              <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:3px;background:white;border:1.5px solid var(--gray-300);display:inline-block;"></span>Available</span>
+              <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--gray-200);display:inline-block;"></span>Booked</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <% if (slots.length === 0) { %>
+              <div class="empty-state">
+                <div class="empty-icon">📵</div>
+                <div class="empty-title">Business closed on this day</div>
+                <div class="empty-text">Update working hours in Business Profile to open this day.</div>
+                <a href="/owner/profile" class="btn btn-primary" style="margin-top:16px;">Update Hours</a>
+              </div>
+            <% } else { %>
+              <div class="slots-grid">
+                <% slots.forEach(slot => { %>
+                  <div class="slot-btn <%= slot.booked ? 'booked' : '' %>"
+                    title="<%= slot.booked ? 'Booked by ' + (slot.appointment?.customer?.name || 'customer') : 'Available' %>">
+                    <%= slot.time %>
+                    <% if (slot.booked) { %>
+                      <div style="font-size:10px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                        <%= slot.appointment?.customer?.name?.split(' ')[0] || '●' %>
+                      </div>
+                    <% } %>
+                  </div>
+                <% }) %>
+              </div>
+
+              <% if (appointments.length > 0) { %>
+                <div style="margin-top:24px;">
+                  <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--dark);">Booked Appointments</div>
+                  <div class="table-wrapper">
+                    <table class="table">
+                      <thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Status</th></tr></thead>
+                      <tbody>
+                        <% appointments.forEach(appt => { %>
+                          <tr>
+                            <td><strong><%= appt.timeSlot %> – <%= appt.endTime %></strong></td>
+                            <td><%= appt.customer.name %></td>
+                            <td><%= appt.service.name %> (<%= appt.service.duration %>min)</td>
+                            <td><span class="badge badge-<%= appt.status %>"><%= appt.status %></span></td>
+                          </tr>
+                        <% }) %>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              <% } %>
+            <% } %>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-icon">🗓️</div>
+            <div class="empty-title">Select a date to view slots</div>
+            <div class="empty-text">Choose a date above to see available and booked time slots.</div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>
